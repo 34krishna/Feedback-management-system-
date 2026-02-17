@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Edit Feedback Form{% endblock %}
+{% block content %}
+
+<!-- Edit Form Header -->
+<div class="d-flex justify-content-between mb-3">
+  <h3>Edit Feedback Form</h3>
+  <a href="{% url 'setup_form' %}" class="btn btn-secondary">Back</a>
+</div>
+
+<!-- Edit Form UI -->
+<div class="card-form p-4" style="background-color: pink; border-radius: 10px;">
+  <form method="POST">
+    {% csrf_token %}
+
+    <label>Form Name:</label>
+    <input type="text" name="form_name" class="form-control mb-3" placeholder="Enter Form Name"
+           value="{{ form.form_name }}" required>
+
+    <label>Select Business:</label>
+    <select name="business" class="form-select mb-3" disabled>
+      {% for biz in businesses %}
+        <option value="{{ biz.id }}" {% if form.business.id == biz.id %}selected{% endif %}>{{ biz.name }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Status:</label><br>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="status" value="active"
+             {% if form.status == 'active' %}checked{% endif %}>
+      <label class="form-check-label">Active</label>
+    </div>
+    <div class="form-check form-check-inline mb-3">
+      <input class="form-check-input" type="radio" name="status" value="inactive"
+             {% if form.status == 'inactive' %}checked{% endif %}>
+      <label class="form-check-label">Inactive</label>
+    </div>
+
+    <button type="submit" class="btn w-100"
+            style="background-color: pink; color: white; font-weight: bold; border: 2px solid black;">
+      Update Form
+    </button>
+  </form>
+</div>
+
+{% endblock %}

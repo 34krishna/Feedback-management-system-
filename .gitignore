@@ -1,0 +1,7 @@
+myenv/
+db.sqlite3
+uploads/
+__pycache__/
+*.pyc
+.env
+*.log

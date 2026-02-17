@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% block title %}Setup Feedback Form{% endblock %}
+{% load static %}
+<style>
+  #feedbackFormWrapper {
+    display: none !important;
+  }
+</style>
+{% block content %}
+<!-- Add New Form Button -->
+<div class="d-flex justify-content-end mb-3">
+  <button class="btn btn-pink" id="toggleFeedbackBtn">Add New Form</button>
+</div>
+<!-- Feedback Form (Add New or via Edit Modal) -->
+<div id="feedbackFormWrapper" class="mb-4">
+  <div class="card-form p-4" style="background-color: pink; border-radius: 10px;">
+    <form method="POST" action="{% url 'setup_form' %}">
+      {% csrf_token %}
+      <label>Form Name:</label>
+      <input type="text" name="form_name" class="form-control mb-3" placeholder="Enter Form Name" required>
+
+      <label>Select Business:</label>
+      <select name="business" class="form-select mb-3" required>
+        <option selected disabled>Select a business</option>
+        {% for biz in businesses %}
+        <option value="{{ biz.id }}">{{ biz.name }}</option>
+        {% endfor %}
+      </select>
+
+      <!-- Text Questions -->
+      <label class="fw-bold" style="font-family: cursive;">Text Questions</label>
+      <div id="text-question-wrapper" class="mb-3">
+        <div class="input-group mb-2">
+          <input type="text" name="text_questions[]" class="form-control" placeholder="Enter text question">
+          <button type="button" class="btn btn-success" id="addTextQuestion">Add text question</button>
+        </div>
+      </div>
+
+      <!-- Rating Questions -->
+      <label class="fw-bold" style="font-family: cursive;">Rating Questions</label>
+      <div id="rating-question-wrapper" class="mb-3">
+        <div class="input-group mb-2">
+          <input type="text" name="rating_questions[]" class="form-control" placeholder="Enter rating question">
+          <button type="button" class="btn btn-success" id="addRatingQuestion">Add rating question</button>
+        </div>
+      </div>
+
+      <label>Status:</label><br>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="status" value="active" checked>
+        <label class="form-check-label">Active</label>
+      </div>
+      <div class="form-check form-check-inline mb-3">
+        <input class="form-check-input" type="radio" name="status" value="inactive">
+        <label class="form-check-label">Inactive</label>
+      </div>
+
+      <button type="submit" class="btn w-100" style="background-color: pink; color: white; border: 2px solid black;">
+        Create Form
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Feedback Form Table -->
+<div class="table-responsive">
+  <table class="table table-bordered text-center">
+    <thead class="table-light">
+      <tr>
+        <th style="background-color: skyblue;">ID</th>
+        <th style="background-color: skyblue;">S_NO</th>
+        <th style="background-color: skyblue;">Form Name</th>
+        <th style="background-color: skyblue;">Business</th>
+        <th style="background-color: skyblue;">Status</th>
+        <th style="background-color: skyblue;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for form in feedback_forms %}
+      <tr>
+        <td style="background-color: pink;">{{ form.id }}</td>
+        <td style="background-color: pink;">{{ forloop.counter }}</td>
+        <td style="background-color: pink;">{{ form.form_name }}</td>
+        <td style="background-color: pink;">{{ form.business.name }}</td>
+        <td style="background-color: pink;">{{ form.status|capfirst }}</td>
+        <td style="background-color: pink;">
+          <!-- Delete -->
+          <a href="{% url 'delete_feedback_form' form.id %}" class="btn btn-danger btn-sm">
+            <i class="bi bi-trash"></i>
+          </a>
+          <!-- Edit Button -->
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="modal"
+            data-bs-target="#editModal{{ form.id }}">
+            <i class="bi bi-pencil"></i>
+          </button>
+
+          <!-- Edit Modal -->
+          <div class="modal fade" id="editModal{{ form.id }}" tabindex="-1" aria-labelledby="editModalLabel{{ form.id }}" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content" style="background-color: pink;">
+                <form method="POST" action="{% url 'setup_form_edit' pk=form.id %}">
+                  {% csrf_token %}
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel{{ form.id }}">Edit Feedback Form</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+
+                  <div class="modal-body">
+                    <!-- Form Name -->
+                    <label>Form Name:</label>
+                    <input type="text" name="form_name" class="form-control mb-3" value="{{ form.form_name }}" required>
+
+                    <!-- Business Dropdown -->
+                    <label>Select Business:</label>
+                    <select name="business" class="form-select mb-3" required>
+                      {% for biz in businesses %}
+                        <option value="{{ biz.id }}"
+                          {% if biz.id|stringformat:"s" == form.business.id|default_if_none:""|stringformat:"s" %}selected{% endif %}>
+                          {{ biz.name }}
+                        </option>
+                      {% endfor %}
+                    </select>
+
+                    <!-- Text Questions -->
+                    <label class="fw-bold" style="font-family: cursive;">Text Questions</label>
+                    <div id="text-question-wrapper-{{ form.id }}" class="mb-3">
+                      {% for question in form.questions.all %}
+                        {% if question.question_type == 'text' %}
+                          <div class="input-group mb-2">
+                            <input type="hidden" name="text_question_ids[]" value="{{ question.id }}">
+                            <input type="text" name="text_questions[]" class="form-control" value="{{ question.question_text }}" placeholder="Enter text question">
+                            <button type="button" class="btn btn-danger remove-question">Delete</button>
+                          </div>
+                        {% endif %}
+                      {% endfor %}
+                      <button type="button" class="btn btn-success add-text-question" data-form-id="{{ form.id }}">Add</button>
+                    </div>
+
+                    <!-- Rating Questions -->
+                    <label class="fw-bold" style="font-family: cursive;">Rating Questions</label>
+                    <div id="rating-question-wrapper-{{ form.id }}" class="mb-3">
+                      {% for question in form.questions.all %}
+                        {% if question.question_type == 'rating' %}
+                          <div class="input-group mb-2">
+                            <input type="hidden" name="rating_question_ids[]" value="{{ question.id }}">
+                            <input type="text" name="rating_questions[]" class="form-control" value="{{ question.question_text }}" placeholder="Enter rating question">
+                            <button type="button" class="btn btn-danger remove-question">Delete</button>
+                          </div>
+                        {% endif %}
+                      {% endfor %}
+                      <button type="button" class="btn btn-success add-rating-question" data-form-id="{{ form.id }}">Add</button>
+                    </div>
+
+                    <!-- Status -->
+                    <label>Status:</label><br>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="status" value="active" {% if form.status == 'active' %}checked{% endif %}>
+                      <label class="form-check-label">Active</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" name="status" value="inactive" {% if form.status == 'inactive' %}checked{% endif %}>
+                      <label class="form-check-label">Inactive</label>
+                    </div>
+                  </div>
+
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  $(document).ready(function () {
+   $('#toggleFeedbackBtn').click(function () {
+      $('#feedbackFormWrapper').slideToggle(200);
+    });
+
+    $('#addTextQuestion').click(function () {
+      var wrapper = $('#text-question-wrapper');
+      var inputGroup = $('<div>', { class: 'input-group mb-2' });
+      var input = $('<input>', {
+        type: 'text',    
+        name: 'text_questions[]',   
+        class: 'form-control',
+        placeholder: 'Enter text question'
+      });
+      var deleteBtn = $('<button>', {
+        type: 'button',
+        class: 'btn btn-danger remove-question',
+        text: 'Delete'
+      });
+      inputGroup.append(input, deleteBtn);
+      wrapper.append(inputGroup);
+    });
+
+    $('#addRatingQuestion').click(function () {
+      var wrapper = $('#rating-question-wrapper');
+      var inputGroup = $('<div>', { class: 'input-group mb-2' });
+      var input = $('<input>', {
+        type: 'text',
+        name: 'rating_questions[]',
+        class: 'form-control',
+        placeholder: 'Enter rating question'
+      });
+      var deleteBtn = $('<button>', {
+        type: 'button',
+        class: 'btn btn-danger remove-question',
+        text: 'Delete'
+      });
+      inputGroup.append(input, deleteBtn);
+      wrapper.append(inputGroup);
+    });
+
+    $('.add-text-question').click(function () {
+      var formId = $(this).data('form-id');
+      var wrapper = $('#text-question-wrapper-' + formId);
+      var inputGroup = $('<div>', { class: 'input-group mb-2' });
+      var input = $('<input>', {
+        type: 'text',
+        name: 'text_questions[]',
+        class: 'form-control',
+        placeholder: 'Enter text question'
+      });
+      var deleteBtn = $('<button>', {
+        type: 'button',
+        class: 'btn btn-danger remove-question',
+        text: 'Delete'
+      });
+      inputGroup.append(input, deleteBtn);
+      wrapper.append(inputGroup);
+    });
+
+    $('.add-rating-question').click(function () {
+      var formId = $(this).data('form-id');
+      var wrapper = $('#rating-question-wrapper-' + formId);
+      var inputGroup = $('<div>', { class: 'input-group mb-2' });
+      var input = $('<input>', {
+        type: 'text',
+        name: 'rating_questions[]',
+        class: 'form-control',
+        placeholder: 'Enter rating question'
+      });
+      var deleteBtn = $('<button>', {
+        type: 'button',
+        class: 'btn btn-danger remove-question',
+        text: 'Delete'
+      });
+      inputGroup.append(input, deleteBtn);
+      wrapper.append(inputGroup);
+    });
+
+    $(document).on('click', '.remove-question', function () {
+      $(this).closest('.input-group').remove();
+    });
+  });
+</script>
+
+{% endblock %}

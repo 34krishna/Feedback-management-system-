@@ -1,0 +1,41 @@
+<!-- {% extends 'base.html' %}
+{% block title %}Feedback Page{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center">
+    <h3 class="fw-bold">Feedbacks</h3>
+    <a href="#" class="btn btn-sm btn-pink" style="background-color: #ff3399; color: white;">
+      
+    </a>
+  </div> -->
+  <!-- {% for fb in feedbacks %}
+  <div class="feedback-card" style="border: 1px solid #eee; border-radius: 12px; padding: 20px; margin-bottom: 20px; background-color: white; box-shadow: 0 0 10px rgba(0,0,0,0.05);">
+    <div class="feedback-header" style="display: flex; align-items: center; justify-content: space-between;">
+      <div>
+        <strong>{{ fb.user_name }}</strong>
+        <span class="badge bg-secondary">{{ fb.form_name }}</span>
+      </div>
+      {% if fb.rating %}
+      <div class="rating-badge" style="background-color: #ffe6f0; padding: 5px 10px; border-radius: 10px; font-weight: bold;">Rating: {{ fb.rating }}/5</div>
+      {% endif %}
+    </div>
+    <p class="text-muted small">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope" viewBox="0 0 16 16">
+        <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm13.5-.5H2.5L8 8.5 13.5 3.5z"/>
+      </svg>
+      {{ fb.email }} |
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-telephone" viewBox="0 0 16 16">
+        <path d="M3.654 1.328a.678.678 0 0 1 1.015-.063L6.29 2.573a.678.678 0 0 1-.145 1.06l-.547.273a.678.678 0 0 0-.265.265l-.273.547a.678.678 0 0 1-1.06.145L1.69 4.67a.678.678 0 0 1 .063-1.015l1.901-2.327z"/>
+      </svg>
+      {{ fb.phone }}
+    </p>
+    <div class="feedback-body" style="margin-top: 10px; background-color: #f5f5f5; padding: 10px; border-radius: 6px;">
+      <p><strong>Feedback:</strong> {{ fb.text_feedback }}</p>
+      {% if fb.rating_feedback %}<p><strong>Rating Details:</strong> {{ fb.rating_feedback }}</p>{% endif %}
+    </div>
+    <div class="text-end text-muted small">
+      {{ fb.created_at|date:"D, M d, Y H:i" }}
+    </div>
+  </div>
+  {% endfor %}
+   -->
+<!-- {% endblock %} -->
